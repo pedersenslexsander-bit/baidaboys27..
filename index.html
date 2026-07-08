@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>BAIDABOYS27 CHUG WHEEL</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;width:100%;min-height:100%;background:#05050a;color:white;font-family:Arial Black,Impact,system-ui,sans-serif;overflow-x:hidden}
+  body{background:radial-gradient(circle at 50% 10%,#32114d 0%,#0b0620 35%,#05050a 100%)}
+  .app{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px;position:relative;overflow:hidden}
+  .brand{position:fixed;top:14px;right:16px;z-index:10;font-size:13px;letter-spacing:2px;color:#fff;text-shadow:0 0 14px #00eaff,0 0 25px #ff005d;opacity:.95}
+  h1{margin:8px 0 0;font-size:clamp(34px,11vw,92px);letter-spacing:3px;text-align:center;line-height:.9;text-shadow:0 0 10px white,0 0 26px #ff005d,0 0 48px #00eaff;animation:pulse 1s infinite alternate}
+  .sub{font-family:system-ui,sans-serif;font-weight:900;font-size:clamp(13px,3vw,20px);letter-spacing:1px;color:#d9f7ff;text-align:center;opacity:.92}
+  .wheels{display:flex;gap:18px;width:100%;max-width:980px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .wheelBox{position:relative;width:min(44vw,365px);min-width:165px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 22px rgba(255,0,93,.45))}
+  canvas{width:100%;height:100%;border-radius:50%;background:#111;border:5px solid rgba(255,255,255,.9);box-shadow:inset 0 0 30px rgba(255,255,255,.3),0 0 45px rgba(0,234,255,.35)}
+  .arrow{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:46px solid #fff;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 18px #ff005d)}
+  .arrow:after{content:"";position:absolute;left:-7px;top:-46px;width:14px;height:14px;border-radius:50%;background:#ff005d;box-shadow:0 0 15px #ff005d}
+  .label{position:absolute;bottom:-27px;left:0;right:0;text-align:center;font-family:system-ui,sans-serif;font-weight:1000;font-size:12px;letter-spacing:2px;color:#00eaff;text-shadow:0 0 12px #00eaff}
+  button{border:2px solid #fff;background:linear-gradient(135deg,#ff005d,#00eaff);color:white;border-radius:999px;padding:13px 24px;font-size:clamp(17px,4vw,30px);font-weight:1000;letter-spacing:2px;box-shadow:0 0 25px rgba(255,0,93,.7),0 0 35px rgba(0,234,255,.55);cursor:pointer;text-transform:uppercase;margin-top:30px}
+  button:active{transform:scale(.96)}
+  .countdown{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;font-size:clamp(120px,42vw,370px);text-shadow:0 0 20px white,0 0 60px #ff005d;background:rgba(0,0,0,.45)}
+  .result{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#470016 0%,#09000b 72%);padding:16px}
+  .resultInner{animation:slam .55s ease-out both;max-width:1000px}
+  .result .small{font-size:clamp(38px,11vw,120px);line-height:.85;text-shadow:0 0 16px white,0 0 50px #ff005d}
+  .winner{font-size:clamp(32px,8vw,90px);line-height:.9;text-transform:uppercase;text-shadow:0 0 12px #fff,0 0 42px #00eaff;margin:14px 0;word-break:break-word}
+  .and{font-size:clamp(24px,6vw,70px);color:#00eaff;text-shadow:0 0 25px #00eaff}
+  .how{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#111 0%,#000 80%);padding:18px}
+  .howBox{border:4px solid white;border-radius:28px;padding:28px;box-shadow:0 0 35px #fff,0 0 75px #ff005d;background:rgba(255,255,255,.08);animation:pop .55s ease-out both;max-width:980px}
+  .howTitle{font-size:clamp(45px,13vw,145px);line-height:.82;text-shadow:0 0 15px #fff,0 0 48px #ff005d;color:#fff}
+  .howText{margin-top:18px;font-size:clamp(24px,7vw,80px);line-height:.9;color:#00eaff;text-shadow:0 0 25px #00eaff;text-transform:uppercase}
+  .again{display:none;z-index:80;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font-size:18px;padding:12px 20px;background:rgba(255,255,255,.12)}
+  .flash{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen;z-index:4;opacity:0}.activeFlash{animation:flash .18s infinite alternate}.shake{animation:shake .12s infinite}.confetti{position:fixed;top:-20px;width:10px;height:18px;z-index:90;animation:fall 2.3s linear forwards}
+  audio{display:none}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+  @keyframes slam{0%{transform:scale(3) rotate(-6deg);opacity:0}70%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  @keyframes pop{0%{transform:scale(.2);opacity:0}80%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+  @keyframes flash{from{background:#ff005d;opacity:.25}to{background:#fff;opacity:.8}}
+  @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(7px,-5px)}50%{transform:translate(-6px,5px)}75%{transform:translate(5px,4px)}100%{transform:translate(-4px,-3px)}}
+  @keyframes fall{to{transform:translateY(115vh) rotate(720deg);opacity:0}}
+  @media(max-width:520px){.wheels{gap:12px}.wheelBox{width:76vw;max-width:330px}.app{justify-content:flex-start;padding-top:65px}button{margin-top:22px}.brand{font-size:11px}}
+</style>
+</head>
+<body>
+<audio id="song" src="song.mp4" preload="auto" playsinline></audio>
+<div class="flash" id="flash"></div>
+<div class="brand">BAIDABOYS27</div>
+<div class="app" id="app">
+  <h1>CHUG WHEEL</h1>
+  <div class="sub">TO PILER • TO NAVN • 3 SEKUNDER TIL DROPPET</div>
+  <div class="wheels">
+    <div class="wheelBox"><div class="arrow"></div><canvas id="wheel1" width="900" height="900"></canvas><div class="label">PIL 1</div></div>
+    <div class="wheelBox"><div class="arrow"></div><canvas id="wheel2" width="900" height="900"></canvas><div class="label">PIL 2</div></div>
+  </div>
+  <button id="start">START CHUG</button>
+</div>
+<div class="countdown" id="countdown">3</div>
+<div class="result" id="result"><div class="resultInner"><div class="small">🍺 CHUG!! 🍺</div><div class="winner" id="w1"></div><div class="and">&</div><div class="winner" id="w2"></div></div></div>
+<div class="how" id="how"><div class="howBox"><div class="howTitle">DRIKK NÅ!</div><div class="howText" id="howText">3 STORE SLURKER<br>INGEN PAUSE</div></div></div>
+<button class="again" id="again">SPIN AGAIN</button>
+<script>
+const names=[
+"Alexander Nikolai Pedersen","Noah Mimon Jakobsen","Luckas Kuraas Eivik","Andres Hagen Gullbransen","Marius Kvensjø","Phillip Ingvart Akselsen","Fredrik Mikkelsen","Kasper Einås Eidum","Niklas Nilsen","Gabriel Clason","Luca Matheo Edvardsen","Matheo Fakking Mulitmilardær","Bartek Molinski","Mathias Eidisen","Dennis Sandvik","Henrik Ingebritsen","Tobias Harlund","Håvard Baustad","Omar Mballow","Leon Tretvoll","Casper Barosen","Magnus Sommerseth"
+];
+const colors=["#ff005d","#00eaff","#ffe600","#7cff00","#9d00ff","#ff7a00","#00ff9d","#ff2bd6"];
+const canvases=[document.getElementById('wheel1'),document.getElementById('wheel2')];
+const ctxs=canvases.map(c=>c.getContext('2d'));
+let rotations=[0,0];
+let spinning=false;
+function drawWheel(ctx,rot){
+  const c=450,r=430,step=(Math.PI*2)/names.length;
+  ctx.clearRect(0,0,900,900); ctx.save(); ctx.translate(c,c); ctx.rotate(rot);
+  for(let i=0;i<names.length;i++){
+    const a=i*step-Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,a,a+step); ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length]; ctx.fill(); ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=5; ctx.stroke();
+    ctx.save(); ctx.rotate(a+step/2); ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="900 25px Arial"; ctx.shadowColor="#000"; ctx.shadowBlur=10;
+    let short=names[i].split(' ').slice(0,2).join(' '); if(short.length>16) short=short.slice(0,15);
+    ctx.fillText(short.toUpperCase(),r-28,8); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0,0,88,0,Math.PI*2); ctx.fillStyle="#05050a"; ctx.fill(); ctx.lineWidth=7; ctx.strokeStyle="#fff"; ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.font="900 42px Arial Black"; ctx.shadowColor="#ff005d"; ctx.shadowBlur=18; ctx.fillText("CHUG",0,14);
+  ctx.restore();
+}
+function targetRotationForIndex(index, extraTurns){
+  const step=(Math.PI*2)/names.length;
+  const center=index*step + step/2 - Math.PI/2;
+  return extraTurns*Math.PI*2 - center - Math.PI/2;
+}
+function pickTwo(){
+  let a=Math.floor(Math.random()*names.length), b; do{b=Math.floor(Math.random()*names.length)}while(b===a); return [a,b];
+}
+function easeOutCubic(t){return 1-Math.pow(1-t,3)}
+function animateTo(targets, winners){
+  const duration=3000,start=performance.now(),from=[rotations[0],rotations[1]];
+  function frame(now){
+    const t=Math.min(1,(now-start)/duration),e=easeOutCubic(t);
+    rotations[0]=from[0]+(targets[0]-from[0])*e; rotations[1]=from[1]+(targets[1]-from[1])*e;
+    drawWheel(ctxs[0],rotations[0]); drawWheel(ctxs[1],rotations[1]);
+    if(t<1) requestAnimationFrame(frame); else finish(winners);
+  }
+  requestAnimationFrame(frame);
+}
+function confetti(){
+  for(let i=0;i<110;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDelay=Math.random()*0.45+'s';d.style.transform='rotate('+Math.random()*360+'deg)';document.body.appendChild(d);setTimeout(()=>d.remove(),2700)}
+}
+function finish(winners){
+  document.getElementById('w1').textContent=names[winners[0]];
+  document.getElementById('w2').textContent=names[winners[1]];
+  document.getElementById('result').style.display='flex';
+  document.getElementById('flash').classList.add('activeFlash'); document.body.classList.add('shake'); confetti(); if(navigator.vibrate) navigator.vibrate([180,80,180,80,350]);
+  setTimeout(()=>{document.getElementById('how').style.display='flex';},1550);
+  setTimeout(()=>{document.getElementById('again').style.display='block'; document.body.classList.remove('shake'); document.getElementById('flash').classList.remove('activeFlash'); spinning=false;},3400);
+}
+function countdownThenStart(){
+  if(spinning) return; spinning=true;
+  document.getElementById('result').style.display='none';document.getElementById('how').style.display='none';document.getElementById('again').style.display='none';
+  const cd=document.getElementById('countdown'); let n=3; cd.textContent=n; cd.style.display='flex';
+  const song=document.getElementById('song'); song.currentTime=0; song.play().catch(()=>{});
+  const timer=setInterval(()=>{n--; if(n>0){cd.textContent=n}else{clearInterval(timer);cd.style.display='none'; const winners=pickTwo(); const targets=[targetRotationForIndex(winners[0],7),targetRotationForIndex(winners[1],8)]; animateTo(targets,winners);}},820);
+}
+drawWheel(ctxs[0],0); drawWheel(ctxs[1],0);
+document.getElementById('start').addEventListener('click',countdownThenStart);
+document.getElementById('again').addEventListener('click',countdownThenStart);
+</script>
+</body>
+</html>
